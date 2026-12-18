@@ -112,6 +112,8 @@ jobs:
           fi
 
       - name: Lint
+        env:
+          GOLANGCI_LINT_VERSION: v2.12.2
         run: |
           if [ "${{ steps.check.outputs.has_node }}" = "true" ]; then
             if grep -Eq '"next"\s*:' package.json; then
@@ -123,8 +125,10 @@ jobs:
               echo "No lint script configured"
             fi
           elif [ "${{ steps.check.outputs.has_go }}" = "true" ]; then
-            curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b $(go env GOPATH)/bin v1.59.0 || true
-            $(go env GOPATH)/bin/golangci-lint run ./... || true
+            # The install script is fetched at the same tag it installs, so a
+            # change on the linter's default branch cannot alter this step.
+            curl -sSfL "https://raw.githubusercontent.com/golangci/golangci-lint/${GOLANGCI_LINT_VERSION}/install.sh" | sh -s -- -b "$(go env GOPATH)/bin" "${GOLANGCI_LINT_VERSION}"
+            "$(go env GOPATH)/bin/golangci-lint" run ./...
           else
             echo "No lint configured"
           fi
