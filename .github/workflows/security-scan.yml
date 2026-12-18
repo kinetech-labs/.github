@@ -32,23 +32,29 @@ jobs:
         with:
           version: 9
 
-      - name: Run language-specific security checks
+      # Without this the job runs on the runner's own Go, not the version the
+      # project builds with, so standard-library findings would be wrong.
+      - name: Setup Go
+        if: needs.common.outputs.has_go == 'true'
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: ${{ format('{0}/go.mod', inputs.working-directory) }}
+          cache-dependency-path: ${{ format('{0}/go.sum', inputs.working-directory) }}
+
+      - name: Audit Node dependencies
+        if: needs.common.outputs.has_node == 'true'
         run: |
-          if [ "${{ needs.common.outputs.has_node }}" = "true" ]; then
-            if [ -f pnpm-lock.yaml ]; then
-              echo "Running pnpm audit"
-              pnpm audit --audit-level high || true
-            else
-              echo "Running npm audit"
-              npm audit --audit-level=high || true
-            fi
-          elif [ "${{ needs.common.outputs.has_go }}" = "true" ]; then
-            echo "Go project detected — running govulncheck"
-            go install golang.org/x/vuln/cmd/govulncheck@latest
-            govulncheck ./... || true
+          if [ -f pnpm-lock.yaml ]; then
+            pnpm audit --audit-level high
           else
-            echo "No recognized project files for security scanning"
+            npm audit --audit-level=high
           fi
+
+      - name: Check Go code for known vulnerabilities
+        if: needs.common.outputs.has_go == 'true'
+        env:
+          GOVULNCHECK_VERSION: v1.11.0
+        run: go run "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}" ./...
 
   notify:
     name: Notify
