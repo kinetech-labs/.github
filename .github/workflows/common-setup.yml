@@ -73,7 +73,8 @@ jobs:
         if: steps.check.outputs.has_go == 'true'
         uses: actions/setup-go@v6
         with:
-          go-version: "1.21"
+          # The project's go.mod decides the version, so CI and local builds match.
+          go-version-file: ${{ format('{0}/go.mod', inputs.working-directory) }}
           cache-dependency-path: ${{ format('{0}/go.sum', inputs.working-directory) }}
 
       - name: Install dependencies
