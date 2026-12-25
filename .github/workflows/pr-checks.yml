@@ -29,7 +29,7 @@ jobs:
   notify:
     name: Notify
     needs: [validate-pr]
-    if: always()
+    if: ${{ !cancelled() }}
 
     uses: kinetech-labs/.github/.github/workflows/notify.yml@main
 

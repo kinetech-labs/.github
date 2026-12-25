@@ -59,7 +59,7 @@ jobs:
   notify:
     name: Notify
     needs: [common, scan]
-    if: always() && needs.scan.result != 'success'
+    if: ${{ !cancelled() && needs.scan.result != 'success' }}
 
     uses: kinetech-labs/.github/.github/workflows/notify.yml@main
 
