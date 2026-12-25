@@ -19,7 +19,7 @@ jobs:
   notify:
     name: Notify
     needs: [run-common]
-    if: always()
+    if: ${{ !cancelled() }}
 
     uses: kinetech-labs/.github/.github/workflows/notify.yml@main
 
